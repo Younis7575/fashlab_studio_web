@@ -1,0 +1,99 @@
+name: One-time migrate IONOS -> Hostinger
+
+# Copies the live database dump and the admin-uploaded images from the old
+# IONOS webspace straight to the Hostinger account. Nothing is printed to the
+# (public) log except sizes, and nothing is stored as an artifact.
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp sshpass
+
+      - name: Hostinger SSH
+        env:
+          KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/hostinger && chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "$KNOWN" >> ~/.ssh/known_hosts
+
+      - name: Pull uploads + DB dump from IONOS, push to Hostinger
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          H_HOST: ${{ secrets.HOSTINGER_HOST }}
+          H_PORT: ${{ secrets.HOSTINGER_PORT }}
+          H_USER: ${{ secrets.HOSTINGER_USER }}
+        run: |
+          set -euo pipefail
+          export SSHPASS="$(printf '%s' "${SFTP_PASSWORD}" | tr -d '\r\n')"
+          PORT="${SFTP_PORT:-22}"
+          SSH_PROG="sshpass -e ssh -a -x -p ${PORT} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+          PRE="set sftp:auto-confirm yes; set sftp:connect-program \"${SSH_PROG}\"; set net:max-retries 2; set net:timeout 60;"
+          lf() { lftp -u "${SFTP_USERNAME},unused" "sftp://${SFTP_HOST}" -e "${PRE} $1 bye"; }
+
+          REMOTE=""
+          for c in /mytechrcm/tayyabacollective /tayyabacollective; do
+            if lf "cd \"$c\"; pwd;" >/dev/null 2>&1; then REMOTE="$c"; break; fi
+          done
+          [ -n "$REMOTE" ] || { echo "::error::old remote dir not found"; exit 1; }
+
+          mkdir -p work/uploads
+          lf "mirror --parallel=4 \"${REMOTE}/uploads\" work/uploads;" >/dev/null
+          echo "uploads files: $(find work/uploads -type f | wc -l)"
+
+          TOKEN="$(openssl rand -hex 32)"
+          SCRIPT="_mig_$(openssl rand -hex 8).php"
+          cat > "work/${SCRIPT}" <<PHP
+          <?php
+          declare(strict_types=1);
+          if (!hash_equals('${TOKEN}', (string) (\$_SERVER['HTTP_X_MIG_TOKEN'] ?? ''))) { http_response_code(404); exit; }
+          require __DIR__ . '/includes/bootstrap.php';
+          @set_time_limit(0);
+          \$db = db();
+          header('Content-Type: application/sql; charset=utf-8');
+          echo "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\nSET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\n\n";
+          foreach (\$db->query('SHOW FULL TABLES')->fetchAll(PDO::FETCH_NUM) as [\$t, \$type]) {
+              if (\$type !== 'BASE TABLE') continue;
+              \$c = \$db->query('SHOW CREATE TABLE \`' . \$t . '\`')->fetch(PDO::FETCH_NUM)[1];
+              echo "DROP TABLE IF EXISTS \`\$t\`;\n\$c;\n\n";
+              \$s = \$db->query('SELECT * FROM \`' . \$t . '\`');
+              \$b = [];
+              while (\$r = \$s->fetch(PDO::FETCH_ASSOC)) {
+                  \$b[] = '(' . implode(',', array_map(static fn(\$v) => \$v === null ? 'NULL' : \$db->quote((string) \$v), array_values(\$r))) . ')';
+                  if (count(\$b) >= 100) { echo 'INSERT INTO \`' . \$t . '\` VALUES ' . implode(",\n", \$b) . ";\n"; \$b = []; }
+              }
+              if (\$b) echo 'INSERT INTO \`' . \$t . '\` VALUES ' . implode(",\n", \$b) . ";\n";
+              echo "\n";
+          }
+          echo "SET FOREIGN_KEY_CHECKS=1;\n-- END OF DUMP\n";
+          PHP
+          sed -i 's/^          //' "work/${SCRIPT}"
+
+          lf "put \"work/${SCRIPT}\" -o \"${REMOTE}/${SCRIPT}\";" >/dev/null
+          set +e
+          curl -sS --fail -m 600 -H "X-Mig-Token: ${TOKEN}" "https://fashlabstudio.mytechrcm.com/${SCRIPT}" -o work/fashlab.sql
+          RC=$?
+          set -e
+          lf "rm \"${REMOTE}/${SCRIPT}\";" >/dev/null || true
+          rm -f "work/${SCRIPT}"
+          [ $RC -eq 0 ] || { echo "::error::dump request failed ($RC)"; exit 1; }
+          grep -q -- '-- END OF DUMP' work/fashlab.sql || { echo "::error::dump incomplete"; exit 1; }
+          echo "dump size: $(wc -c < work/fashlab.sql) bytes, tables: $(grep -c '^CREATE TABLE' work/fashlab.sql)"
+
+          SSH="ssh -i $HOME/.ssh/hostinger -p ${H_PORT}"
+          rsync -az -e "$SSH" work/uploads/ "${H_USER}@${H_HOST}:domains/fashlabstudio.com/public_html/uploads/"
+          ${SSH} "${H_USER}@${H_HOST}" 'mkdir -p domains/fashlabstudio.com/private && chmod 700 domains/fashlabstudio.com/private'
+          rsync -az -e "$SSH" work/fashlab.sql "${H_USER}@${H_HOST}:domains/fashlabstudio.com/private/fashlab.sql"
+          ${SSH} "${H_USER}@${H_HOST}" 'chmod 600 domains/fashlabstudio.com/private/fashlab.sql'
+          rm -rf work
+          echo "migration copy done"

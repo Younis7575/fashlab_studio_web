@@ -1,0 +1,64 @@
+name: Retire old IONOS subdomain (redirect to fashlabstudio.com)
+
+# Deletes every file of the old site on IONOS and leaves only a permanent
+# redirect to https://fashlabstudio.com (same path, method preserved), so old
+# links and older app versions keep working.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type DELETE to wipe the old site and leave a redirect'
+        required: true
+
+jobs:
+  retire:
+    if: ${{ inputs.confirm == 'DELETE' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp sshpass
+
+      - name: Wipe old site, upload redirect
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export SSHPASS="$(printf '%s' "${SFTP_PASSWORD}" | tr -d '\r\n')"
+          PORT="${SFTP_PORT:-22}"
+          SSH_PROG="sshpass -e ssh -a -x -p ${PORT} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PreferredAuthentications=password -o PubkeyAuthentication=no -o LogLevel=ERROR"
+          PRE="set sftp:auto-confirm yes; set sftp:connect-program \"${SSH_PROG}\"; set net:max-retries 2; set net:timeout 60;"
+          lf() { lftp -u "${SFTP_USERNAME},unused" "sftp://${SFTP_HOST}" -e "${PRE} $1 bye"; }
+
+          REMOTE=""
+          for c in /tayyabacollective /mytechrcm/tayyabacollective; do
+            OUT="$(lf "cls -1 \"$c/includes/bootstrap.php\";" 2>&1 || true)"
+            if printf '%s' "$OUT" | grep -q 'bootstrap.php' && ! printf '%s' "$OUT" | grep -qi 'no such\|access failed'; then REMOTE="$c"; break; fi
+          done
+          [ -n "$REMOTE" ] || { echo "::error::old site not found (already retired?)"; exit 1; }
+          echo "old site at ${REMOTE}"
+
+          mkdir -p redirect
+          cat > redirect/.htaccess <<'HT'
+          Options -Indexes
+          DirectoryIndex index.php
+          RedirectMatch 308 ^/(.*)$ https://fashlabstudio.com/$1
+          HT
+          cat > redirect/index.php <<'PHP'
+          <?php
+          $uri = $_SERVER['REQUEST_URI'] ?? '/';
+          header('Location: https://fashlabstudio.com' . $uri, true, 308);
+          exit;
+          PHP
+          sed -i 's/^          //' redirect/.htaccess redirect/index.php
+
+          # Empty the directory (keep the directory itself), then upload the redirect.
+          lf "cd \"${REMOTE}\"; glob -a rm -r -f *;" >/dev/null 2>&1 || true
+          lf "cd \"${REMOTE}\"; glob -a rm -f .[!.]*;" >/dev/null 2>&1 || true
+          lf "mirror --reverse redirect \"${REMOTE}\";"
+          echo "remaining files:"
+          lf "cls -1a \"${REMOTE}\";"

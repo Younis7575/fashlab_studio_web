@@ -381,3 +381,23 @@ function tc_make_thumbs(string $path, bool $force = false): int
     if ($img) imagedestroy($img);
     return $made;
 }
+
+
+/** Best-guess swatch colour for a colour name (falls back to the brand wine). */
+function tc_swatch_hex(string $name): string
+{
+    static $map = [
+        'black' => '#1a1a1a', 'white' => '#f4f4f4', 'ivory' => '#f6f0e1', 'cream' => '#f3e9d2',
+        'kraft brown' => '#b08155', 'brown' => '#8a5a3b', 'beige' => '#d9c3a5', 'gold' => '#d4af37', 'silver' => '#c0c0c0',
+        'blush pink' => '#e8a0b2', 'pink' => '#f2a7bd', 'baby pink' => '#f6c6d3', 'hot pink' => '#e0457b',
+        'lilac' => '#b8a0d6', 'purple' => '#7b4fa0', 'lavender' => '#c7b8e6',
+        'maroon' => '#801c30', 'red' => '#c8202f', 'wine' => '#6e1430', 'burgundy' => '#7a1f33',
+        'sky blue' => '#96bee0', 'blue' => '#2f5fae', 'navy' => '#1f2f57', 'royal blue' => '#2a4fbf',
+        'green' => '#3f7d4a', 'mint' => '#a8dcc0', 'sage' => '#a3b18a', 'emerald' => '#1f7a55', 'pistachio' => '#b5cf8f',
+        'yellow' => '#f2cf3c', 'mustard' => '#d0a32a', 'orange' => '#ea7a2a', 'peach' => '#f6b99a', 'grey' => '#9a9a9a', 'gray' => '#9a9a9a',
+    ];
+    $k = strtolower(trim($name));
+    if (isset($map[$k])) return $map[$k];
+    foreach ($map as $n => $hex) { if (str_contains($k, $n)) return $hex; }
+    return '#882038';
+}

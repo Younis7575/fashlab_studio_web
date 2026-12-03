@@ -250,6 +250,14 @@
                 sw.classList.add('active');
                 var label = qs('#selectedColor');
                 if (label && sw.getAttribute('data-color')) label.textContent = sw.getAttribute('data-color');
+                /* keep the variant dropdown + photo in step with the swatch */
+                var vs = qs('#variantSelect'), want = (sw.getAttribute('data-color') || '').toLowerCase();
+                if (vs && want) {
+                    for (var i = 0; i < vs.options.length; i++) {
+                        var t = vs.options[i].text.split('—').pop().replace(/\(.*\)/g, '').trim().toLowerCase();
+                        if (t === want && !vs.options[i].disabled) { vs.selectedIndex = i; vs.dispatchEvent(new Event('change')); break; }
+                    }
+                }
             });
         });
 
@@ -279,6 +287,11 @@
                 var opt = variantSel.options[variantSel.selectedIndex];
                 var value = opt ? opt.text.split('—').pop().replace(/\(.*\)/g, '').trim().toLowerCase() : '';
                 if (!value) return;
+                qsa('.color-option').forEach(function (s) {
+                    var on = (s.getAttribute('data-color') || '').toLowerCase() === value;
+                    s.classList.toggle('active', on);
+                    if (on && qs('#selectedColor')) qs('#selectedColor').textContent = s.getAttribute('data-color');
+                });
                 var match = qsa('.product-thumb img').filter(function (img) {
                     var alt = (img.alt || '').toLowerCase().trim();
                     return alt.slice(-value.length) === value;

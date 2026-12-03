@@ -23,6 +23,7 @@ const SETTING_DEFAULTS = [
     'facebook_url'           => '#',
     'tiktok_url'             => '#',
     'linkedin_url'           => '#',
+    'youtube_url'            => '#',
     'whatsapp_number'        => '+92 334 232 2324',
     'jazzcash_account_title' => 'Muhammad Younis',
     'jazzcash_account_number'=> '03342322324',

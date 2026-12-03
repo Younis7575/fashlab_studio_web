@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'store_name', 'store_tagline', 'store_email', 'store_phone', 'store_address',
         'currency', 'currency_symbol', 'shipping_fee', 'free_shipping_threshold',
         'min_order_amount', 'low_stock_threshold', 'announcement_bar',
-        'instagram_url', 'facebook_url', 'linkedin_url', 'tiktok_url', 'whatsapp_number',
+        'instagram_url', 'facebook_url', 'linkedin_url', 'youtube_url', 'tiktok_url', 'whatsapp_number',
         'store_status', 'meta_description', 'footer_credit',
         'jazzcash_account_title', 'jazzcash_account_number',
     ];
@@ -122,6 +122,11 @@ ob_start();
                     <div class="form-group">
                         <label for="linkedin_url">LinkedIn URL</label>
                         <input type="url" id="linkedin_url" name="linkedin_url" value="<?= e($settings['linkedin_url'] ?? '') ?>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="youtube_url">YouTube URL</label>
+                        <input type="url" id="youtube_url" name="youtube_url" value="<?= e($settings['youtube_url'] ?? '') ?>">
                     </div>
 
                     <div class="form-group">

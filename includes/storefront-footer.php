@@ -89,6 +89,8 @@ $freeOver   = (float) setting('free_shipping_threshold', '8000');
                     ['class' => 's-instagram', 'icon' => 'fa-brands fa-instagram', 'label' => 'Instagram on ' . $storeName, 'url' => setting('instagram_url', '')],
                     ['class' => 's-facebook',  'icon' => 'fa-brands fa-facebook-f', 'label' => 'Facebook page',            'url' => setting('facebook_url', '')],
                     ['class' => 's-linkedin',  'icon' => 'fa-brands fa-linkedin-in', 'label' => 'LinkedIn profile',          'url' => setting('linkedin_url', '')],
+                    ['class' => 's-tiktok',    'icon' => 'fa-brands fa-tiktok',      'label' => 'TikTok',                    'url' => setting('tiktok_url', '')],
+                    ['class' => 's-youtube',   'icon' => 'fa-brands fa-youtube',     'label' => 'YouTube channel',           'url' => setting('youtube_url', '')],
                 ];
                 foreach ($socialLinks as $social):
                     $socialUrl = trim((string) $social['url']);

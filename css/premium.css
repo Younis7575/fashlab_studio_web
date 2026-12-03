@@ -580,6 +580,8 @@ textarea:focus-visible {
 .social-links a.s-instagram:hover { background: #e1306c; border-color: #e1306c; color: #fff; }
 .social-links a.s-facebook:hover  { background: #1877f2; border-color: #1877f2; color: #fff; }
 .social-links a.s-linkedin:hover  { background: #0a66c2; border-color: #0a66c2; color: #fff; }
+.social-links a.s-youtube:hover   { background: #ff0000; border-color: #ff0000; color: #fff; }
+.social-links a.s-tiktok:hover    { background: #000; border-color: #000; color: #fff; }
 .social-links a.s-whatsapp:hover  { background: var(--whatsapp); border-color: var(--whatsapp); color: #fff; }
 
 .footer-bottom {

@@ -150,7 +150,7 @@ if ($mainNav === '') {
             'email'       => setting('store_email', ''),
         ],
     ] + ['sameAs' => array_values(array_unique(array_filter(
-        array_map('setting', ['facebook_url', 'instagram_url', 'tiktok_url', 'linkedin_url']),
+        array_map('setting', ['facebook_url', 'instagram_url', 'tiktok_url', 'linkedin_url', 'youtube_url']),
         static fn ($u) => is_string($u) && str_starts_with($u, 'http')
     )))], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
     </script>
@@ -200,7 +200,7 @@ foreach ([
 }
 $drawerWa = whatsapp_url('Hello! I would like to know more about your collection.');
 $drawerSocials = [];
-foreach (['instagram_url' => 'fa-instagram', 'facebook_url' => 'fa-facebook-f', 'tiktok_url' => 'fa-tiktok'] as $key => $icon) {
+foreach (['instagram_url' => 'fa-instagram', 'facebook_url' => 'fa-facebook-f', 'tiktok_url' => 'fa-tiktok', 'youtube_url' => 'fa-youtube'] as $key => $icon) {
     $u = trim((string) setting($key, ''));
     if ($u !== '' && preg_match('#^https?://#i', $u)) $drawerSocials[$u] = $icon;
 }

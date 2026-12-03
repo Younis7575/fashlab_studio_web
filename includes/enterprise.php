@@ -356,7 +356,7 @@ function wishlist_items(): array
             'id'         => (int) $product['id'],
             'slug'       => $product['slug'],
             'name'       => $product['name'],
-            'image'      => image_url($product['primary_image'] ?? ''),
+            'image'      => thumb_url($product['primary_image'] ?? '', 480),
             'price'      => effective_price($product),
             'in_stock'   => (int) $product['stock_quantity'] > 0,
             'added_at'   => $product['created_at'],

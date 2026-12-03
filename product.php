@@ -214,14 +214,14 @@ require __DIR__ . '/includes/storefront-header.php';
             <div class="product-thumbnails">
                 <?php foreach ($images as $i => $img): ?>
                     <button class="product-thumb<?= $i === 0 ? ' active' : '' ?>" type="button"
-                            data-image="<?= e(image_url($img['image'] ?? '')) ?>">
-                        <img src="<?= e(image_url($img['image'] ?? '')) ?>" alt="<?= e(trim((string) ($img['alt_text'] ?? '')) ?: $product['name'] . ' view ' . ($i + 1)) ?>" loading="lazy">
+                            data-image="<?= e(thumb_url($img['image'] ?? '', 900)) ?>">
+                        <img src="<?= e(thumb_url($img['image'] ?? '', 480)) ?>" alt="<?= e(trim((string) ($img['alt_text'] ?? '')) ?: $product['name'] . ' view ' . ($i + 1)) ?>" loading="lazy">
                     </button>
                 <?php endforeach; ?>
             </div>
 
             <div class="product-main-image" id="productImageContainer">
-                <img id="mainProductImage" src="<?= e($primaryImage) ?>" alt="<?= e(trim((string) ($images[0]['alt_text'] ?? '')) ?: setting('brand_name', setting('store_name')) . ' ' . $product['name']) ?>">
+                <img id="mainProductImage" src="<?= e(thumb_url($product['primary_image'] ?: ($images[0]['image'] ?? ''), 900)) ?>" fetchpriority="high" alt="<?= e(trim((string) ($images[0]['alt_text'] ?? '')) ?: setting('brand_name', setting('store_name')) . ' ' . $product['name']) ?>">
                 <div class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Hover to zoom</div>
             </div>
         </div>

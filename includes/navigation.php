@@ -209,7 +209,7 @@ function tc_nav_feature(array $groups): ?array
             $slug = (string) ($q['slug'] ?? '');
             $cat = tc_nav_categories()[$slug] ?? null;
             if ($cat && !empty($cat['image'])) {
-                return ['label' => (string) $row['label'], 'url' => tc_menu_url($row), 'image' => image_url((string) $cat['image'])];
+                return ['label' => (string) $row['label'], 'url' => tc_menu_url($row), 'image' => thumb_url((string) $cat['image'], 480)];
             }
         }
     }

@@ -254,14 +254,14 @@ function api_product_detail(array $p): array
     $images = array_map(
         static fn (array $img): array => [
             'id'         => (int) $img['id'],
-            'url'        => api_image($img['image']),
+            'url'        => api_image($img['image'], 900),
             'is_primary' => (bool) $img['is_primary'],
         ],
         get_product_images((int) $p['id'])
     );
 
     if (!$images) {
-        $images[] = ['id' => 0, 'url' => api_image($p['primary_image'] ?? ''), 'is_primary' => true];
+        $images[] = ['id' => 0, 'url' => api_image($p['primary_image'] ?? '', 900), 'is_primary' => true];
     }
 
     // Variants are grouped by name ("Size", "Colour") — that is how the app
@@ -335,7 +335,7 @@ function api_collection(array $c): array
         'type'        => $c['collection_type'] ?? null,
         'description' => $c['description'] ?? null,
         'image'       => api_image($c['image'] ?? '', 480),
-        'banner'      => api_image($c['banner'] ?? ($c['image'] ?? '')),
+        'banner'      => api_image($c['banner'] ?? ($c['image'] ?? ''), 900),
         'is_featured' => (bool) ($c['is_featured'] ?? 0),
         'product_count' => isset($c['product_count']) ? (int) $c['product_count'] : null,
     ];
@@ -349,7 +349,7 @@ function api_cart_line(array $item): array
         'variant_id'    => $item['variant_id'] !== null ? (int) $item['variant_id'] : null,
         'name'          => (string) $item['name'],
         'slug'          => (string) $item['slug'],
-        'image'         => api_image($item['product']['primary_image'] ?? ''),
+        'image'         => api_image($item['product']['primary_image'] ?? '', 480),
         'variant_label' => $item['variant_label'] ?: null,
         'quantity'      => (int) $item['qty'],
         'unit_price'    => round((float) $item['unit_price'], 2),
@@ -446,7 +446,7 @@ function api_order_detail(array $o): array
             'subtotal'      => round((float) $r['subtotal'], 2),
             'formatted_price'    => money((float) $r['price']),
             'formatted_subtotal' => money((float) $r['subtotal']),
-            'image'         => api_image($image ?: ($r['image'] ?? '')),
+            'image'         => api_image($image ?: ($r['image'] ?? ''), 480),
         ];
     }
 
@@ -517,7 +517,7 @@ function api_review(array $r): array
         $stmt = db()->prepare('SELECT image FROM review_images WHERE review_id = ? ORDER BY id ASC');
         $stmt->execute([(int) $r['id']]);
         $images = array_map(
-            static fn (array $row): string => api_image($row['image']),
+            static fn (array $row): string => api_image($row['image'], 900),
             $stmt->fetchAll()
         );
     }

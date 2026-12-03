@@ -206,7 +206,7 @@ function cart_items(): array
             'product'       => $product,
             'name'          => $product['name'],
             'slug'          => $product['slug'],
-            'image'         => image_url($product['primary_image'] ?? ''),
+            'image'         => thumb_url($product['primary_image'] ?? '', 480),
             'unit_price'    => $unitPrice,
             'line_total'    => $unitPrice * $qty,
             'available'     => $available,

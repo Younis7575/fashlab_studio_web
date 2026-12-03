@@ -245,6 +245,11 @@ function place_order(array $input): array
     unset($_SESSION['tc_coupon_code']);
     cart_clear();
 
+    /* Order confirmation to the customer (web and app both come through here). */
+    if (function_exists('tc_send_order_confirmation')) {
+        tc_send_order_confirmation($orderNumber);
+    }
+
     return [
         'ok'           => true,
         'order_id'     => $orderId,

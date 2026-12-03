@@ -73,7 +73,8 @@ $discountPct  = $onSale && (float) $product['price'] > 0
 $sizes = array_values(array_filter(array_map('trim', explode(',', (string) $product['size']))));
 $colors = array_values(array_filter(array_map('trim', explode(',', (string) $product['color']))));
 
-$page_title     = $product['name'] . " | Women's Fashion Pakistan";
+$seoCategory    = trim(explode(',', (string) ($product['category_names'] ?? ''))[0]);
+$page_title     = $product['name'] . ($seoCategory !== '' ? ' — ' . $seoCategory . ' in Pakistan' : ' — Shop Online in Pakistan');
 $metaLead = trim(strip_tags((string) ($product['short_description'] ?: $product['description'])));
 $metaLead = mb_strlen($metaLead) > 110 ? trim(mb_substr($metaLead, 0, 110)) : $metaLead;
 $metaBits = $metaLead !== '' ? [rtrim($metaLead, '. ') . '.'] : [];

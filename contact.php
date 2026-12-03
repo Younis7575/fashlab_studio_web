@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$storeEmail   = setting('store_email', 'hello@tayyabacollective.mytechrcm.com');
+$storeEmail   = setting('store_email', 'info@fashlabstudio.com');
 $storePhone   = setting('store_phone', '+92 300 1234567');
 $storeAddress = setting('store_address');
 

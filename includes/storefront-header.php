@@ -149,8 +149,10 @@ if ($mainNav === '') {
             'telephone'   => setting('store_phone', setting('whatsapp_number', '')),
             'email'       => setting('store_email', ''),
         ],
-    ] + (setting('instagram_url') !== '#' && setting('instagram_url') !== ''
-        ? ['sameAs' => [setting('instagram_url')]] : []), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
+    ] + ['sameAs' => array_values(array_unique(array_filter(
+        array_map('setting', ['facebook_url', 'instagram_url', 'tiktok_url', 'linkedin_url']),
+        static fn ($u) => is_string($u) && str_starts_with($u, 'http')
+    )))], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>
     </script>
     <script type="application/ld+json">
     <?= json_encode([

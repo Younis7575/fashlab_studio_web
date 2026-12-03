@@ -28,6 +28,13 @@ AcceptPathInfo On
     # kept working and hid this.
     RewriteBase /
 
+    # --- One canonical host: www -> fashlabstudio.com (avoids duplicate content)
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+    # --- Always-fresh sitemap generated from the live catalogue
+    RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+
     # --- Mobile API --------------------------------------------------------
     # PHP-CGI and FastCGI strip the Authorization header before PHP sees it,
     # which would make every bearer token look missing. Copy it into an

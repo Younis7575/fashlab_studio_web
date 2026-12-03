@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $page_title       = 'About Us';
-$meta_description = 'The story behind ' . setting('store_name') . ' — thoughtfully designed clothing for every version of you.';
+$meta_description = 'The story behind ' . setting('store_name') . ' — handmade gifts, cakes, bouquets and women\'s fashion, made with love in Islamabad and delivered across Pakistan.';
 $active_nav       = 'about.php';
 
 require __DIR__ . '/includes/storefront-header.php';

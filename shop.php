@@ -150,8 +150,8 @@ $listingIntro = [
     'gifts'       => 'Handmade gift boxes, bouquets, baskets and surprise packages — personalised for every occasion.',
     'accessories' => 'Customized caps, gajray and finishing touches.',
 ][$dept] ?? 'Women’s fashion, handmade gifts and accessories from ' . setting('store_name') . '.';
-$page_title      = $listingHeading === 'Shop All' ? 'Shop Online in Pakistan' : $listingHeading;
-$meta_description = "Shop women's clothing online in Pakistan — stitched and unstitched suits, lawn, formal and casual wear from " . setting('store_name')
+$page_title      = $listingHeading === 'Shop All' ? 'Shop Gifts, Cakes, Flowers & Fashion Online in Pakistan' : $listingHeading;
+$meta_description = "Shop gift boxes, birthday cakes, flower bouquets, surprise decorations and women's suits online in Pakistan from " . setting('store_name')
     . ', with free delivery on orders above ' . money((float) setting('free_shipping_threshold', '8000')) . '.';
 $active_nav      = 'shop.php';
 

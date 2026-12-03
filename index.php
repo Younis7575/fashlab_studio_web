@@ -3,10 +3,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 
 /* Homepage SEO — brand + broad commercial intent (one primary topic, no stuffing). */
-$full_title       = setting('store_name') . " | Women's Clothing & Fashion Online in Pakistan";
+$full_title       = setting('store_name') . " | Gifts, Cakes, Flowers & Women's Fashion Online in Pakistan";
 $page_title       = setting('store_tagline', 'Where Style Meets Elegance');
-$meta_description = "Shop women's clothing online in Pakistan with " . setting('store_name')
-    . '. Explore stitched and unstitched suits, lawn, formal wear, casual styles and new fashion collections.';
+$meta_description = 'Send birthday cakes, fresh flower bouquets, gift baskets and surprise decorations in Islamabad & Rawalpindi, and shop stitched & unstitched women\'s suits across Pakistan with '
+    . setting('store_name') . '. Cash on delivery.';
 $active_nav       = 'index.php';
 
 $homeCategories = categories_with_counts(8);

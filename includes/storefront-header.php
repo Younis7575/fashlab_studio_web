@@ -138,8 +138,10 @@ if ($mainNav === '') {
     <script type="application/ld+json">
     <?= json_encode([
         '@context' => 'https://schema.org',
-        '@type'    => 'Organization',
+        '@type'    => 'OnlineStore',
         'name'     => $storeName,
+        'areaServed' => ['@type' => 'Country', 'name' => 'Pakistan'],
+        'knowsAbout' => ['Gift boxes', 'Birthday cakes', 'Flower bouquets', 'Surprise decorations', "Women's clothing"],
         'url'      => abs_url('/index.php'),
         'logo'     => abs_url('/images/brand/logo-square.png'),
         'description' => $meta_description,

@@ -6,7 +6,7 @@ $collections = tc_collections();
 $cats        = $collections ? [] : categories_with_counts();
 
 $page_title       = 'Collections';
-$meta_description = 'Explore thoughtfully curated ' . setting('store_name') . ' fashion collections — stitched, unstitched, formal, casual and more.';
+$meta_description = 'Explore thoughtfully curated ' . setting('store_name') . ' collections — gift boxes, cakes, bouquets, surprise decor and stitched & unstitched women\'s fashion.';
 $active_nav       = 'collections.php';
 
 require __DIR__ . '/includes/storefront-header.php';

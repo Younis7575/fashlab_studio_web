@@ -21,12 +21,15 @@ function tc_send_mail(string $to, string $subject, string $html): bool
     $headers = implode("\r\n", [
         'MIME-Version: 1.0',
         'Content-Type: text/html; charset=UTF-8',
-        'From: ' . mb_encode_mimeheader($store) . ' <' . $from . '>',
+        'Content-Transfer-Encoding: base64',
+        'From: =?UTF-8?B?' . base64_encode($store) . '?= <' . $from . '>',
         'Reply-To: ' . tc_official_email(),
         'X-Mailer: FashlabStudio',
     ]);
     try {
-        return @mail($to, mb_encode_mimeheader($subject), $html, $headers, '-f' . $from);
+        // base64 keeps every line under the 998-char SMTP limit (long HTML lines get mail dropped).
+        $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+        return @mail($to, $subj, chunk_split(base64_encode($html), 76, "\r\n"), $headers, '-f' . $from);
     } catch (Throwable $e) {
         error_log('[mailer] ' . $e->getMessage());
         return false;

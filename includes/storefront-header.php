@@ -111,6 +111,7 @@ if ($mainNav === '') {
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
@@ -209,7 +210,7 @@ foreach (['instagram_url' => 'fa-instagram', 'facebook_url' => 'fa-facebook-f', 
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
         </button>
         <a href="<?= url('/index.php') ?>" class="fx-logo">
-            <img src="<?= e(asset_url('images/brand/logo-wordmark.png')) ?>" alt="<?= e($storeName) ?>" width="790" height="192">
+            <img src="<?= e(asset_url('images/brand/logo-wordmark.webp')) ?>" alt="<?= e($storeName) ?>" width="400" height="97">
         </a>
         <nav class="fx-nav" aria-label="Main navigation"><?= $desktopNav ?></nav>
         <div class="fx-actions">
@@ -235,7 +236,7 @@ foreach (['instagram_url' => 'fa-instagram', 'facebook_url' => 'fa-facebook-f', 
 <div class="fx-drawer-overlay" data-fx-drawer-overlay hidden></div>
 <aside class="fx-drawer" id="fx-drawer" data-fx-drawer aria-hidden="true" aria-label="Menu" tabindex="-1">
     <div class="fx-drawer-head">
-        <img src="<?= e(asset_url('images/brand/logo-wordmark.png')) ?>" alt="<?= e($storeName) ?>" width="790" height="192">
+        <img src="<?= e(asset_url('images/brand/logo-wordmark.webp')) ?>" alt="<?= e($storeName) ?>" width="400" height="97">
         <button type="button" class="fx-icon-btn" data-fx-drawer-close aria-label="Close menu">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>

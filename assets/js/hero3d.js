@@ -35,9 +35,13 @@
         start();
     }
 
-    /* ---------- three.js background ---------- */
+    /* ---------- three.js background (started once three.js has lazy-loaded) ---------- */
+    window.fxStartHero3D = function () { startHero3D(); };
+    if (window.THREE) startHero3D();
+    function startHero3D() {
     var canvas = document.querySelector('[data-fx-hero3d]');
-    if (!canvas || !window.THREE || reduce) return;
+    if (!canvas || !window.THREE || reduce || canvas.dataset.started) return;
+    canvas.dataset.started = '1';
     var T = window.THREE, host = canvas.parentElement;
     var renderer;
     try { renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true }); } catch (e) { return; }
@@ -113,4 +117,5 @@
         renderer.render(scene, camera);
     })();
     canvas.classList.add('is-ready');
+    }
 })();

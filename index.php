@@ -189,6 +189,18 @@ $shownIds = [];
 </section>
 <?php endif; ?>
 
-<script src="<?= e(asset_url('assets/js/vendor/three.min.js')) ?>" defer></script>
 <script src="<?= e(asset_url('assets/js/hero3d.js')) ?>" defer></script>
+<script>
+/* three.js (600 KB) is decorative: load it only on larger screens, after the page has fully loaded. */
+window.addEventListener('load', function () {
+    if (window.innerWidth < 900 || (navigator.connection && navigator.connection.saveData)) return;
+    var go = function () {
+        var s = document.createElement('script');
+        s.src = <?= json_encode(asset_url('assets/js/vendor/three.min.js')) ?>;
+        s.onload = function () { if (window.fxStartHero3D) window.fxStartHero3D(); };
+        document.body.appendChild(s);
+    };
+    ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500);
+});
+</script>
 <?php require __DIR__ . '/includes/storefront-footer.php'; ?>

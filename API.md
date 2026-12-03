@@ -8,11 +8,11 @@ browses, fills in the checkout form and orders as a guest. No registration, no
 sign-in, no order history. The only login anywhere is the admin panel on the
 website, which this API does not expose.
 
-**Interactive docs (live):** <https://fashlabstudio.mytechrcm.com/api/docs.html>
+**Interactive docs (live):** <https://fashlabstudio.com/api/docs.html>
 Swagger UI over the live API. Click **“Get a device token & authorize me”**
 once, then run any endpoint from the browser with *Try it out*.
 
-**Base URL:** `https://fashlabstudio.mytechrcm.com/api/v1/index.php`
+**Base URL:** `https://fashlabstudio.com/api/v1/index.php`
 
 > This webspace applies mod_rewrite *patterns* but silently drops the
 > *substitution* — which is why the storefront's pretty permalinks
@@ -40,7 +40,7 @@ mysql -u USER -p DBNAME < migration-mobile-api.sql
 Check it:
 
 ```bash
-curl https://fashlabstudio.mytechrcm.com/api/v1/index.php/health
+curl https://fashlabstudio.com/api/v1/index.php/health
 ```
 
 ## 1a. Postman
@@ -183,7 +183,7 @@ Every product carries display-ready fields so the app does no price maths:
   "in_stock": true, "stock_quantity": 10,
   "rating": 4.5, "rating_count": 12,
   "badges": [ { "label": "SALE", "type": "sale" } ],
-  "image": "https://fashlabstudio.mytechrcm.com/images/products/x.jpg"
+  "image": "https://fashlabstudio.com/images/products/x.jpg"
 }
 ```
 

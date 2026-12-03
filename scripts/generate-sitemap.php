@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Usage:
  *   php scripts/generate-sitemap.php [base-url]
  *
- * base-url defaults to https://fashlabstudio.mytechrcm.com — pass another
+ * base-url defaults to https://fashlabstudio.com — pass another
  * origin when generating for staging (e.g. http://localhost).
  * Only real, published rows are emitted (status = 1); nothing is invented.
  */
@@ -19,7 +19,7 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../includes/bootstrap.php';
 
-$base = rtrim($argv[1] ?? 'https://fashlabstudio.mytechrcm.com', '/');
+$base = rtrim($argv[1] ?? 'https://fashlabstudio.com', '/');
 
 /** Absolute storefront URL using query-string routes (pretty URLs are off on production). */
 $abs = static function (string $path) use ($base): string {

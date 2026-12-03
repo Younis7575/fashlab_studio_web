@@ -19,7 +19,7 @@ so neither is written by hand any more. Run this after changing routes:
 import collections, glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SERVER = "https://fashlabstudio.mytechrcm.com/api/v1/index.php"
+SERVER = "https://fashlabstudio.com/api/v1/index.php"
 
 STR, INT, NUM, BOOL = ({"type": "string"}, {"type": "integer"},
                        {"type": "number"}, {"type": "boolean"})

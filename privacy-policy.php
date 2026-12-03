@@ -13,7 +13,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $effectiveDate = 'September 20, 2026';
 
 $storeName    = setting('store_name', 'Fashlab Studio');
-$storeEmail   = setting('store_email', 'support@fashlabstudio.mytechrcm.com');
+$storeEmail   = setting('store_email', 'support@fashlabstudio.com');
 $storePhone   = setting('store_phone', setting('whatsapp_number', '+92 334 232 2324'));
 $storeAddress = setting('store_address', 'Islamabad, Pakistan');
 

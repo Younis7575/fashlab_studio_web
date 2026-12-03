@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://fashlabstudio.mytechrcm.com/api/v1/index.php",
+      "url": "https://fashlabstudio.com/api/v1/index.php",
       "description": "Live"
     }
   ],

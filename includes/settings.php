@@ -29,7 +29,7 @@ const SETTING_DEFAULTS = [
     'store_status'           => 'open',
     'sales_tax_rate'         => '0',
     'price_decimal'          => 'price_decimal',
-    'mobile_api_url'         => 'https://fashlabstudio.mytechrcm.com/api/v1/index.php',
+    'mobile_api_url'         => 'https://fashlabstudio.com/api/v1/index.php',
     'meta_description'       => '',
     'footer_credit'          => '',
 ];
@@ -77,9 +77,9 @@ function store_is_open(): bool
     return setting('store_status', 'open') !== 'closed';
 }
 
-/** Mobile API base URL (https://fashlabstudio.mytechrcm.com/api/v1/index.php).
+/** Mobile API base URL (https://fashlabstudio.com/api/v1/index.php).
  *  The app reads this from GET /settings so it never needs a hard-coded URL. */
 function mobile_api_url(): string
 {
-    return setting('mobile_api_url', 'https://fashlabstudio.mytechrcm.com/api/v1/index.php');
+    return setting('mobile_api_url', 'https://fashlabstudio.com/api/v1/index.php');
 }

@@ -69,7 +69,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://fashlabstudio.mytechrcm.com/api/v1/index.php"
+      "value": "https://fashlabstudio.com/api/v1/index.php"
     },
     {
       "key": "token",

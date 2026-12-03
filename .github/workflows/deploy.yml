@@ -1,17 +1,12 @@
-name: Deploy to IONOS
+name: Deploy to Hostinger (fashlabstudio.com)
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      delete_extra:
-        description: "Server par woh files bhi delete karein jo repo mein nahi hain"
-        type: boolean
-        default: false
 
 concurrency:
-  group: deploy-ionos
+  group: deploy-hostinger
   cancel-in-progress: false
 
 jobs:
@@ -20,123 +15,50 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-
       - name: Install PHP for syntax linting
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq php-cli
-
       - name: Run project tests
         run: node --test tests/*.test.js
 
   deploy:
-    name: Deploy to webspace
+    name: Deploy via SSH (rsync)
     needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install lftp and sshpass
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp sshpass
-
-      - name: Sync files to IONOS via SFTP
+      - name: Set up SSH
         env:
-          SFTP_HOST: ${{ secrets.SFTP_HOST }}
-          SFTP_PORT: ${{ secrets.SFTP_PORT }}
-          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
-          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-          REMOTE_DIR: ${{ vars.REMOTE_DIR }}
-          DELETE_EXTRA: ${{ inputs.delete_extra }}
+          KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          KNOWN: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/hostinger && chmod 600 ~/.ssh/hostinger
+          printf '%s\n' "$KNOWN" >> ~/.ssh/known_hosts
+
+      - name: Rsync to public_html
+        env:
+          H_HOST: ${{ secrets.HOSTINGER_HOST }}
+          H_PORT: ${{ secrets.HOSTINGER_PORT }}
+          H_USER: ${{ secrets.HOSTINGER_USER }}
         run: |
           set -euo pipefail
-
-          if [ -z "${SFTP_HOST}" ] || [ -z "${SFTP_USERNAME}" ] || [ -z "${SFTP_PASSWORD}" ]; then
-            echo "::error::SFTP_HOST / SFTP_USERNAME / SFTP_PASSWORD secrets set nahi hain."
-            exit 1
-          fi
-
-          PORT="${SFTP_PORT:-22}"
-          TARGET="${REMOTE_DIR:-/mytechrcm/tayyabacollective}"
-
-          # lftp's sftp backend shells out to ssh, which will not read a password
-          # from lftp -- sshpass feeds it from the environment instead.
-          # A stray newline pasted into the secret would fail auth silently.
-          export SSHPASS="$(printf '%s' "${SFTP_PASSWORD}" | tr -d '\r\n')"
-          SSH_PROG="sshpass -e ssh -a -x -p ${PORT}"
-          SSH_PROG="${SSH_PROG} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
-          SSH_PROG="${SSH_PROG} -o PreferredAuthentications=password -o PubkeyAuthentication=no"
-          SSH_PROG="${SSH_PROG} -o NumberOfPasswordPrompts=1 -o LogLevel=ERROR"
-
-          PREAMBLE="set sftp:auto-confirm yes;"
-          PREAMBLE="${PREAMBLE} set sftp:connect-program \"${SSH_PROG}\";"
-          PREAMBLE="${PREAMBLE} set net:max-retries 2; set net:timeout 30;"
-          PREAMBLE="${PREAMBLE} set mirror:parallel-transfer-count 4;"
-
-          # The password reaches ssh through SSHPASS, so lftp only needs the user.
-          run_lftp() {
-            lftp -u "${SFTP_USERNAME},unused" "sftp://${SFTP_HOST}" -e "${PREAMBLE} $1 bye"
-          }
-
-          echo "Login check..."
-          if ! LOGIN_OUT=$(run_lftp "pwd; ls;" 2>&1); then
-            echo "::error::SFTP login nahi hua."
-            printf '%s\n' "${LOGIN_OUT}"
-            exit 1
-          fi
-          echo "Login ok. Home directory contents:"
-          printf '%s\n' "${LOGIN_OUT}"
-
-          # IONOS SFTP accounts are scoped to a home directory, so the configured
-          # path may be reachable in full or with that home prefix already stripped.
-          CANDIDATES="${TARGET}"
-          case "${TARGET}" in
-            /*/*) CANDIDATES="${TARGET} /${TARGET#/*/}" ;;
-          esac
-
-          RESOLVED=""
-          for candidate in ${CANDIDATES}; do
-            echo "Trying remote path: ${candidate}"
-            if OUT=$(run_lftp "cd \"${candidate}\"; pwd;" 2>&1) \
-               && ! printf '%s' "${OUT}" | grep -qi "no such file\|access failed\|login failed"; then
-              RESOLVED="${candidate}"
-              echo "Resolved remote path: ${RESOLVED}"
-              break
-            fi
-            echo "  not usable: $(printf '%s' "${OUT}" | tail -1)"
-          done
-
-          if [ -z "${RESOLVED}" ]; then
-            echo "::error::Remote directory '${TARGET}' SFTP par nahi mili. Upar home directory ki listing dekhein."
-            exit 1
-          fi
-
-          EXCLUDES="-x ^\.git/ -x ^\.github/ -x ^\.gitignore$ -x ^node_modules/ -x ^tests/ -x ^images/sources/ -x ^README\.md$ -x ^DEPLOY\.md$"
-
-          if [ "${DELETE_EXTRA:-false}" = "true" ]; then
-            DELETE_FLAG="--delete"
-            # --delete wipes anything on the server that is not in the repo. The
-            # live DB credentials and the admin-uploaded images exist only on the
-            # server, so drop them out of the mirror entirely on these runs.
-            EXCLUDES="${EXCLUDES} -x ^config/config\.php$ -x ^uploads/"
-          else
-            DELETE_FLAG=""
-          fi
-
-          run_lftp "mirror --reverse --verbose --continue ${DELETE_FLAG} ${EXCLUDES} ./ \"${RESOLVED}\";"
-
-          echo "REMOTE_PATH_USED=${RESOLVED}" >> "$GITHUB_ENV"
+          # config/config.php (live DB settings) and uploads/ (admin images)
+          # exist only on the server and are never overwritten or deleted.
+          rsync -az --delete \
+            --exclude '.git/' --exclude '.github/' --exclude '.gitignore' \
+            --exclude 'node_modules/' --exclude 'tests/' --exclude 'images/sources/' \
+            --exclude 'README.md' --exclude 'DEPLOY.md' \
+            --exclude 'config/config.php' --exclude 'uploads/' --exclude 'db-setup-*.php' \
+            -e "ssh -i $HOME/.ssh/hostinger -p ${H_PORT}" \
+            ./ "${H_USER}@${H_HOST}:domains/fashlabstudio.com/public_html/"
 
       - name: Summary
         run: |
-          {
-            echo "### Deployed to IONOS :rocket:"
-            echo ""
-            echo "- Commit: \`${GITHUB_SHA::7}\`"
-            echo "- Remote path: \`${REMOTE_PATH_USED}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "### Deployed to fashlabstudio.com :rocket:" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"

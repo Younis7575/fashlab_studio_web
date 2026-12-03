@@ -197,9 +197,9 @@ function api_token(): string
    path against.
    ============================================================================ */
 
-function api_image(?string $path): string
+function api_image(?string $path, int $thumb = 0): string
 {
-    $url = image_url($path);
+    $url = $thumb > 0 ? thumb_url($path, $thumb) : image_url($path);
     if (preg_match('#^(https?:)?//#i', $url)) {
         return $url;
     }
@@ -221,7 +221,7 @@ function api_product_card(array $p): array
         'slug'           => (string) $p['slug'],
         'sku'            => (string) ($p['sku'] ?? ''),
         'short_description' => $p['short_description'] ?? null,
-        'image'          => api_image($p['primary_image'] ?? ($p['image'] ?? '')),
+        'image'          => api_image($p['primary_image'] ?? ($p['image'] ?? ''), 480),
         'price'          => round($price, 2),
         'sale_price'     => $sale !== null ? round($sale, 2) : null,
         'final_price'    => round($final, 2),
@@ -321,7 +321,7 @@ function api_category(array $c): array
         'name'        => (string) $c['name'],
         'slug'        => (string) $c['slug'],
         'description' => $c['description'] ?? null,
-        'image'       => api_image($c['image'] ?? ''),
+        'image'       => api_image($c['image'] ?? '', 480),
         'product_count' => isset($c['product_count']) ? (int) $c['product_count'] : null,
     ];
 }
@@ -334,7 +334,7 @@ function api_collection(array $c): array
         'slug'        => (string) $c['slug'],
         'type'        => $c['collection_type'] ?? null,
         'description' => $c['description'] ?? null,
-        'image'       => api_image($c['image'] ?? ''),
+        'image'       => api_image($c['image'] ?? '', 480),
         'banner'      => api_image($c['banner'] ?? ($c['image'] ?? '')),
         'is_featured' => (bool) ($c['is_featured'] ?? 0),
         'product_count' => isset($c['product_count']) ? (int) $c['product_count'] : null,

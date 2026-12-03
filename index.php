@@ -104,7 +104,7 @@ $freeOver   = (float) setting('free_shipping_threshold', '8000');
             <div class="fx-hc-track">
                 <?php foreach ($heroGifts as $i => $g): ?>
                 <a class="fx-hc-slide<?= $i === 0 ? ' is-active' : '' ?>" href="<?= e(product_url($g['slug'])) ?>" aria-hidden="<?= $i === 0 ? 'false' : 'true' ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>>
-                    <img src="<?= e(image_url($g['primary_image'])) ?>" alt="<?= e($g['name']) ?>" width="600" height="750" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+                    <img src="<?= e(thumb_url($g['primary_image'], 900)) ?>" alt="<?= e($g['name']) ?>" width="600" height="750" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
                     <span class="fx-hc-cap"><span class="fx-hc-tag">New Gift</span><strong><?= e($g['name']) ?></strong><em><?= e(money((float) (($g['sale_price'] ?? 0) > 0 ? $g['sale_price'] : $g['price']))) ?></em></span>
                 </a>
                 <?php endforeach; ?>
@@ -136,7 +136,7 @@ $shownIds = [];
         <div class="fx-cats-row">
             <?php foreach ($homeCats as $cat): ?>
             <a class="fx-cat" href="<?= e(category_url($cat['slug'])) ?>">
-                <span class="fx-cat-img"><img src="<?= e(image_url($cat['image'] ?? '')) ?>" alt="<?= e($cat['name']) ?>" loading="lazy" width="120" height="120"></span>
+                <span class="fx-cat-img"><img src="<?= e(thumb_url($cat['image'] ?? '')) ?>" alt="<?= e($cat['name']) ?>" loading="lazy" width="120" height="120"></span>
                 <span class="fx-cat-name"><?= e($cat['name']) ?></span>
             </a>
             <?php endforeach; ?>

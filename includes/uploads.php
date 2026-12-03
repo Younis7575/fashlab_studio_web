@@ -90,6 +90,10 @@ function upload_image(array $file, string $subdir): array
         $relative = 'uploads/' . $subdir . '/' . basename($optimized);
     }
 
+    if (function_exists('tc_make_thumbs')) {
+        @tc_make_thumbs($relative);
+    }
+
     $result['success'] = true;
     $result['path']    = $relative;
     return $result;

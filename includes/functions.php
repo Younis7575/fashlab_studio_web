@@ -322,3 +322,60 @@ function is_ajax(): bool
     return strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
         || (($_SERVER['HTTP_ACCEPT'] ?? '') !== '' && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json'));
 }
+/* ---------------------------------------------------------------------------
+   Thumbnails: small WebP copies for cards/lists (originals stay untouched).
+   uploads/thumbs/{width}/{md5(path)}.webp — made on upload and by
+   scripts/make-thumbs.php; if one is missing the original is used.
+--------------------------------------------------------------------------- */
+const TC_THUMB_WIDTHS = [480, 900];
+
+function tc_thumb_rel(string $path, int $w): string
+{
+    return 'uploads/thumbs/' . $w . '/' . md5(ltrim($path, '/')) . '.webp';
+}
+
+function thumb_url(?string $path, int $w = 480): string
+{
+    $path = trim((string) $path);
+    if ($path === '' || preg_match('#^(https?:)?//#i', $path)) {
+        return image_url($path);
+    }
+    $rel = tc_thumb_rel($path, $w);
+    return is_file(__DIR__ . '/../' . $rel) ? url('/' . $rel) : image_url($path);
+}
+
+/** Create the thumbnail(s) for one stored image path. Returns how many were written. */
+function tc_make_thumbs(string $path, bool $force = false): int
+{
+    $src = __DIR__ . '/../' . ltrim($path, '/');
+    if (!is_file($src) || !function_exists('imagewebp')) return 0;
+    $info = @getimagesize($src);
+    if (!$info) return 0;
+    [$sw, $sh] = $info;
+    $made = 0;
+    $img = null;
+    foreach (TC_THUMB_WIDTHS as $w) {
+        $dest = __DIR__ . '/../' . tc_thumb_rel($path, $w);
+        if (!$force && is_file($dest)) continue;
+        if ($img === null) {
+            $img = match ($info['mime'] ?? '') {
+                'image/jpeg' => @imagecreatefromjpeg($src),
+                'image/png'  => @imagecreatefrompng($src),
+                'image/webp' => @imagecreatefromwebp($src),
+                default      => false,
+            };
+            if (!$img) return $made;
+        }
+        $tw = min($w, $sw);
+        $th = (int) round($sh * $tw / $sw);
+        $t = imagecreatetruecolor($tw, $th);
+        imagealphablending($t, false);
+        imagesavealpha($t, true);
+        imagecopyresampled($t, $img, 0, 0, 0, 0, $tw, $th, $sw, $sh);
+        @mkdir(dirname($dest), 0755, true);
+        if (imagewebp($t, $dest, 74)) $made++;
+        imagedestroy($t);
+    }
+    if ($img) imagedestroy($img);
+    return $made;
+}

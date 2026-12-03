@@ -407,11 +407,11 @@ function product_badges(array $product): array
 /** HTML for a product card (matches the existing shop-grid design). */
 function render_product_card(array $product): string
 {
-    $img1 = image_url($product['primary_image'] ?? '');
+    $img1 = thumb_url($product['primary_image'] ?? '');
     $img2 = '';
     if (!empty($product['id'])) {
-        $images = get_product_images((int) $product['id']);
-        $img2 = isset($images[1]['image']) ? image_url($images[1]['image']) : '';
+        $second = tc_second_image_map()[(int) $product['id']] ?? '';
+        $img2 = $second !== '' ? thumb_url($second) : '';
     }
 
     $name = e($product['name']);
@@ -494,6 +494,22 @@ function render_product_card(array $product): string
         </a>
         ' . $addBtn . '
     </article>';
+}
+
+/** product_id => its second gallery image, loaded once per request (was one query per card). */
+function tc_second_image_map(): array
+{
+    static $map = null;
+    if ($map !== null) return $map;
+    $map = [];
+    $rows = db()->query('SELECT product_id, image FROM product_images ORDER BY product_id, is_primary DESC, sort_order ASC, id ASC')->fetchAll();
+    $seen = [];
+    foreach ($rows as $r) {
+        $pid = (int) $r['product_id'];
+        $seen[$pid] = ($seen[$pid] ?? 0) + 1;
+        if ($seen[$pid] === 2) $map[$pid] = (string) $r['image'];
+    }
+    return $map;
 }
 
 /** Grid fragment used by shop.php and the AJAX endpoint. */

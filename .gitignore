@@ -21,3 +21,4 @@ logs/
 uploads/payments/*
 !uploads/payments/.htaccess
 !uploads/payments/index.html
+uploads/thumbs/

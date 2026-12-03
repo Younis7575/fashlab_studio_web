@@ -42,8 +42,9 @@ jobs:
           lf() { lftp -u "${SFTP_USERNAME},unused" "sftp://${SFTP_HOST}" -e "${PRE} $1 bye"; }
 
           REMOTE=""
-          for c in /mytechrcm/tayyabacollective /tayyabacollective; do
-            if lf "cd \"$c\"; pwd;" >/dev/null 2>&1; then REMOTE="$c"; break; fi
+          for c in /tayyabacollective /mytechrcm/tayyabacollective; do
+            OUT="$(lf "cls -1 \"$c/includes/bootstrap.php\";" 2>&1 || true)"
+            if printf '%s' "$OUT" | grep -q 'bootstrap.php' && ! printf '%s' "$OUT" | grep -qi 'no such\|access failed'; then REMOTE="$c"; break; fi
           done
           [ -n "$REMOTE" ] || { echo "::error::old remote dir not found"; exit 1; }
 

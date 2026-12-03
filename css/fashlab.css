@@ -460,3 +460,8 @@ body.fx-lock { overflow: hidden; }
 }
 .fx-hero--bg .fx-hero-inner { max-width: 1320px; margin: 0 auto; padding-left: clamp(20px, 5vw, 72px); padding-right: clamp(20px, 5vw, 72px); box-sizing: border-box; }
 .fx-hero--bg .fx-hc-cap { background: rgba(22,10,14,.45); }
+/* Product video (under the gallery) */
+.product-video { grid-column: 1 / -1; margin-top: 16px; }
+.product-video-label { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #6e1430; font-weight: 600; margin-bottom: 8px; }
+.product-video-label i { margin-right: 6px; }
+.product-video video { width: 100%; max-height: 520px; border-radius: 14px; background: #1c1214; display: block; object-fit: contain; }

@@ -224,6 +224,13 @@ require __DIR__ . '/includes/storefront-header.php';
                 <img id="mainProductImage" src="<?= e(thumb_url($product['primary_image'] ?: ($images[0]['image'] ?? ''), 900)) ?>" fetchpriority="high" alt="<?= e(trim((string) ($images[0]['alt_text'] ?? '')) ?: setting('brand_name', setting('store_name')) . ' ' . $product['name']) ?>">
                 <div class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Hover to zoom</div>
             </div>
+            <?php $pv = trim((string) ($product['video_url'] ?? '')); if ($pv !== ''): ?>
+            <div class="product-video">
+                <div class="product-video-label"><i class="fa-solid fa-circle-play"></i> Watch it in real life</div>
+                <video src="<?= e(preg_match('#^https?://#i', $pv) ? $pv : url('/' . ltrim($pv, '/'))) ?>" controls muted loop playsinline preload="metadata"
+                       poster="<?= e(thumb_url($product['primary_image'] ?: ($images[0]['image'] ?? ''), 900)) ?>"></video>
+            </div>
+            <?php endif; ?>
         </div>
 
         <!-- RIGHT - INFORMATION -->

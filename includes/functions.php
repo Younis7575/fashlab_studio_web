@@ -329,7 +329,7 @@ function is_ajax(): bool
    uploads/thumbs/{width}/{md5(path)}.webp — made on upload and by
    scripts/make-thumbs.php; if one is missing the original is used.
 --------------------------------------------------------------------------- */
-const TC_THUMB_WIDTHS = [480, 900];
+const TC_THUMB_WIDTHS = [480, 900, 1600];
 
 function tc_thumb_rel(string $path, int $w): string
 {

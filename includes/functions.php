@@ -145,7 +145,9 @@ function asset_url(string $path): string
     static $versions = [];
     if (!isset($versions[$clean])) {
         $file = __DIR__ . '/..' . $clean;
-        $versions[$clean] = is_file($file) ? (string) filemtime($file) : '';
+        /* Content hash, not mtime: deploys rewrite every file's mtime, which
+           would force all visitors (and the CDN) to re-download unchanged files. */
+        $versions[$clean] = is_file($file) ? substr(md5_file($file), 0, 10) : '';
     }
 
     return url($clean) . ($versions[$clean] !== '' ? '?v=' . $versions[$clean] : '');

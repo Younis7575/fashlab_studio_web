@@ -74,7 +74,10 @@ function tc_order_email_html(array $order, array $items): string
     $serif = "font-family:Georgia,'Times New Roman',serif;";
     $isJazz = (string) $order['payment_method'] === 'jazzcash';
     $first = trim(explode(' ', (string) $order['customer_name'])[0] ?? '');
-    $date = date('d M Y, g:i A', strtotime((string) ($order['created_at'] ?? 'now')));
+    try {
+        $dt = new DateTime((string) ($order['created_at'] ?? 'now'), new DateTimeZone(date_default_timezone_get()));
+        $date = $dt->setTimezone(new DateTimeZone('Asia/Karachi'))->format('d M Y, g:i A');
+    } catch (Throwable $e) { $date = date('d M Y'); }
 
     $rows = '';
     foreach ($items as $it) {

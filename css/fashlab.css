@@ -458,3 +458,5 @@ body.fx-lock { overflow: hidden; }
     .fx-hero--bg .fx-hc-prev, .fx-hero--bg .fx-hc-next { display: none; }
     .fx-hero--bg .fx-hc-dots { bottom: 18px; }
 }
+.fx-hero--bg .fx-hero-inner { max-width: 1320px; margin: 0 auto; padding-left: clamp(20px, 5vw, 72px); padding-right: clamp(20px, 5vw, 72px); box-sizing: border-box; }
+.fx-hero--bg .fx-hc-cap { background: rgba(22,10,14,.45); }

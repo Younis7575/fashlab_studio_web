@@ -161,6 +161,7 @@ $page_title       = 'Checkout';
 $meta_description = 'Complete your order with ' . setting('store_name') . '.';
 $active_nav       = 'shop.php';
 
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') { $ga_events = [['begin_checkout', ['currency' => 'PKR']]]; }
 require __DIR__ . '/includes/storefront-header.php';
 ?>
 

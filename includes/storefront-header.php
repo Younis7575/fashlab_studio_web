@@ -177,6 +177,18 @@ if ($mainNav === '') {
     <?php foreach ($extra_schema as $schema): ?>
     <script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
     <?php endforeach; ?>
+<?php $gaId = (string) setting('ga4_measurement_id', 'G-WEWTQHP68Z'); if ($gaId !== '' && !str_contains((string) ($_SERVER['HTTP_HOST'] ?? ''), 'localhost') && !str_starts_with((string) ($_SERVER['HTTP_HOST'] ?? ''), '127.')): ?>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($gaId) ?>"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', <?= json_encode($gaId) ?>);
+    <?php foreach (($ga_events ?? []) as $gaEv): ?>
+    gtag('event', <?= json_encode($gaEv[0]) ?>, <?= json_encode($gaEv[1], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>);
+    <?php endforeach; ?>
+    </script>
+    <?php endif; ?>
 </head>
 <body>
 

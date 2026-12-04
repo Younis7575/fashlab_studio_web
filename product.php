@@ -243,6 +243,9 @@ $breadcrumb_schema['itemListElement'][] = ['@type' => 'ListItem', 'position' => 
 
 $extra_schema = array_values(array_filter([$product_schema, $group_schema, $breadcrumb_schema]));
 
+$gaItem = ['item_id' => (string) ($product['sku'] ?: $product['id']), 'item_name' => (string) $product['name'],
+    'item_category' => $categories ? (string) $categories[0]['name'] : '', 'price' => (float) effective_price($product), 'quantity' => 1];
+$ga_events = [['view_item', ['currency' => 'PKR', 'value' => (float) effective_price($product), 'items' => [$gaItem]]]];
 require __DIR__ . '/includes/storefront-header.php';
 ?>
 
@@ -727,4 +730,11 @@ require __DIR__ . '/includes/storefront-header.php';
     };
 </script>
 
+<script>
+document.addEventListener('click', function (e) {
+    if (e.target.closest('.product-add-cart') && typeof gtag === 'function') {
+        gtag('event', 'add_to_cart', <?= json_encode(['currency' => 'PKR', 'value' => $gaItem['price'], 'items' => [$gaItem]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?>);
+    }
+});
+</script>
 <?php require __DIR__ . '/includes/storefront-footer.php'; ?>

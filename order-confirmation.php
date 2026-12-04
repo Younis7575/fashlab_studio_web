@@ -8,6 +8,15 @@ $page_title       = 'Order Confirmed';
 $meta_description = 'Your order has been placed successfully.';
 $active_nav       = 'shop.php';
 
+if ($order && ($_SESSION['ga_purchase_sent'] ?? '') !== $order['order_number']) {
+    $_SESSION['ga_purchase_sent'] = $order['order_number'];
+    $ga_events = [['purchase', [
+        'transaction_id' => (string) $order['order_number'],
+        'currency' => 'PKR',
+        'value' => (float) $order['total'],
+        'items' => array_map(static fn ($it) => ['item_name' => (string) $it['name'], 'price' => (float) $it['price'], 'quantity' => (int) $it['qty']], $order['items'] ?? []),
+    ]]];
+}
 require __DIR__ . '/includes/storefront-header.php';
 ?>
 

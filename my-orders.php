@@ -45,6 +45,7 @@ if (!empty($_COOKIE['tc_my_orders'])) {
 }
 
 $page_title       = 'My Orders';
+$robots_noindex   = true; // personal page, nothing for search engines
 $meta_description = 'Orders you placed on this device — stored locally, no account needed.';
 $active_nav       = 'shop.php';
 

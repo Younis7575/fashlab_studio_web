@@ -426,7 +426,7 @@ require __DIR__ . '/includes/storefront-header.php';
                 </div>                    <div class="summary-lines">
                     <div class="summary-line"><span>Subtotal</span><strong><?= money($totals['subtotal']) ?></strong></div>
                     <div class="summary-line"><span>Shipping</span><strong id="checkoutShipping"><?= $totals['shipping'] > 0 ? money($totals['shipping']) : 'FREE' ?></strong></div>
-                    <?php if ($tax > 0): ?>
+                    <?php if (($tax ?? 0) > 0): ?>
                         <div class="summary-line"><span>Tax (<?= (string) setting('sales_tax_rate', '0') ?>%)</span><strong>+<?= money($tax) ?></strong></div>
                     <?php endif; ?>
                     <?php if ($discountTotal > 0): ?>
@@ -437,7 +437,7 @@ require __DIR__ . '/includes/storefront-header.php';
                 <div class="summary-total">
                     <span>Total</span>
                     <span id="checkoutTotal"><?= money($grandTotal) ?></span>
-                    <?php if ($tax > 0): ?>
+                    <?php if (($tax ?? 0) > 0): ?>
                         <span class="summary-detail"><?= money($totals['subtotal'] + $totals['shipping']) ?> + tax + shipping − discount</span>
                     <?php endif; ?>
                 </div>

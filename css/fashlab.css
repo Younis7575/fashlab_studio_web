@@ -465,3 +465,21 @@ body.fx-lock { overflow: hidden; }
 .product-video-label { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #6e1430; font-weight: 600; margin-bottom: 8px; }
 .product-video-label i { margin-right: 6px; }
 .product-video video { width: 100%; max-height: 520px; border-radius: 14px; background: #1c1214; display: block; object-fit: contain; }
+
+/* ---- SEO content blocks (homepage brand block + FAQs) ---- */
+.seo-about,.seo-faq{padding:56px 0;border-top:1px solid rgba(0,0,0,.06)}
+.seo-about h2,.seo-faq h2{font-family:var(--fx-serif,'Playfair Display',serif);font-size:clamp(1.4rem,2.6vw,2rem);margin:0 0 14px}
+.seo-about h3{font-size:1.02rem;margin:22px 0 8px}
+.seo-about p,.seo-faq p{color:#5b4d50;line-height:1.75;max-width:900px}
+.seo-about a{color:#7a1730;text-decoration:underline;text-underline-offset:3px}
+.seo-about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:10px}
+.seo-about-grid>div{background:#fbf6f3;border-radius:14px;padding:16px 18px}
+.seo-about-grid p{margin:0;font-size:.95rem}
+.seo-about-points{margin:0;padding-left:18px;line-height:1.9;color:#5b4d50}
+.seo-faq-list{max-width:900px}
+.seo-faq-item{border-bottom:1px solid rgba(0,0,0,.08);padding:14px 0}
+.seo-faq-item summary{cursor:pointer;font-weight:600;color:#2a1a1e;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.seo-faq-item summary::-webkit-details-marker{display:none}
+.seo-faq-item summary::after{content:'+';color:#b08a4a;font-size:1.3rem;line-height:1}
+.seo-faq-item[open] summary::after{content:'–'}
+.seo-faq-item p{margin:10px 0 0}

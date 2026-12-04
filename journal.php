@@ -53,18 +53,21 @@ if ($hasPosts) {
 /* --------------------------------------------------------------------- SEO */
 $store = setting('store_name');
 $full_title = $currentCat
-    ? $currentCat['name'] . ' Articles & Styling Advice | ' . $store . ' Style Journal'
-    : 'Fashlab Style Journal — Fashion, Fabrics & Styling Tips | ' . $store;
+    ? $currentCat['name'] . ' Articles & Advice | ' . $store . ' Journal'
+    : 'Gift Ideas, Fashion & Styling Journal | ' . $store;
 $meta_description = $currentCat
     ? 'Read ' . $currentCat['name'] . ' articles from the ' . $store . ' Style Journal — practical advice on fabrics, fits and styling Pakistani women\'s clothing.'
-    : 'The ' . $store . ' Style Journal — genuinely useful guides on lawn, stitched vs unstitched suits, formal wear, wedding dressing and Pakistani fashion styling.';
+    : 'The ' . $store . ' Journal — practical gift ideas for birthdays, anniversaries and weddings, plus guides to lawn, stitched vs unstitched suits and Pakistani styling.';
 $active_nav = 'journal.php';
+if (!$posts) {
+    $robots_noindex = true; // an empty listing is thin content; index it once articles exist
+}
 
 $canonical = abs_url('/journal.php' . ($currentCat ? '?category=' . rawurlencode($currentCat['slug']) : ''));
 
 $extra_schema = [];
 $crumbs = [
-    ['name' => 'Home', 'url' => abs_url('/index.php')],
+    ['name' => 'Home', 'url' => abs_url('/')],
     ['name' => 'Style Journal', 'url' => abs_url('/journal.php')],
 ];
 if ($currentCat) {

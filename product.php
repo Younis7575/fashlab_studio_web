@@ -70,22 +70,37 @@ $discountPct  = $onSale && (float) $product['price'] > 0
     ? (int) round(((float) $product['price'] - (float) $product['sale_price']) / (float) $product['price'] * 100)
     : 0;
 
+/* What kind of item this is decides which details make sense:
+   clothing gets fabric / size / care; gifts, cakes, bouquets and accessories never do. */
+$productDept = $categories && function_exists('tc_category_department')
+    ? tc_category_department($categories[0]) : 'women';
+$isApparel   = $productDept === 'women';
+
 $sizes = array_values(array_filter(array_map('trim', explode(',', (string) $product['size']))));
 $colors = array_values(array_filter(array_map('trim', explode(',', (string) $product['color']))));
 
 $seoCategory    = trim(explode(',', (string) ($product['category_names'] ?? ''))[0]);
 $page_title     = $product['name'] . ($seoCategory !== '' ? ' — ' . $seoCategory . ' in Pakistan' : ' — Shop Online in Pakistan');
+if (mb_strlen($page_title) > 60 && $seoCategory !== '') {
+    $page_title = $product['name'] . ' — ' . $seoCategory;   // drop "in Pakistan" first
+}
+if (mb_strlen($page_title) > 60) {
+    $page_title = $product['name'];                          // then the category
+}
 $metaLead = trim(strip_tags((string) ($product['short_description'] ?: $product['description'])));
 $metaLead = mb_strlen($metaLead) > 110 ? trim(mb_substr($metaLead, 0, 110)) : $metaLead;
-$metaBits = $metaLead !== '' ? [rtrim($metaLead, '. ') . '.'] : [];
-if ($product['fabric'] !== '') {
+$metaBits = [$product['name'] . ' – ' . money(effective_price($product)) . '.'];
+if ($metaLead !== '') {
+    $metaBits[] = rtrim($metaLead, '. ') . '.';
+}
+if ($isApparel && $product['fabric'] !== '') {
     $metaBits[] = $product['fabric'] . ' fabric.';
 }
 if ($categories) {
     $metaBits[] = $categories[0]['name'] . ' piece from ' . setting('store_name') . '.';
 }
 $meta_description = implode(' ', $metaBits);
-$metaTail = ' Shop online in Pakistan with ' . (int) setting('exchange_policy_days', '7') . '-day easy exchange.';
+$metaTail = ' Cash on delivery across Pakistan.';
 if ($metaTail !== '' && mb_strlen($meta_description . $metaTail) <= 158) {
     $meta_description .= $metaTail;
 }
@@ -110,6 +125,9 @@ if (tc_table_exists('size_charts') && tc_table_exists('size_chart_measurements')
         $sizeRows = $srStmt->fetchAll();
     }
 }
+if (!$isApparel) {
+    $sizeRows = [];   // a bouquet or gift box must never show a clothing size chart
+}
 $sizeGuideUrl = $sizeRows ? '#size-guide' : '';
 
 // Structured data — real product data only, no fabricated ratings/reviews.
@@ -128,8 +146,30 @@ $product_schema = [
         'price'             => (string) ($onSale ? $product['sale_price'] : $product['price']),
         'availability'      => $outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
         'itemCondition'     => 'https://schema.org/NewCondition',
+        'shippingDetails'   => [
+            '@type' => 'OfferShippingDetails',
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'currency' => 'PKR',
+                'value' => (string) (effective_price($product) >= (float) setting('free_shipping_threshold', '8000') ? 0 : (float) setting('shipping_fee', '250'))],
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'PK'],
+            'deliveryTime' => ['@type' => 'ShippingDeliveryTime',
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY'],
+                'transitTime'  => ['@type' => 'QuantitativeValue', 'minValue' => 3, 'maxValue' => 5, 'unitCode' => 'DAY']],
+        ],
+        'hasMerchantReturnPolicy' => [
+            '@type' => 'MerchantReturnPolicy',
+            'applicableCountry' => 'PK',
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            'merchantReturnDays' => (int) setting('exchange_policy_days', '7'),
+            'returnMethod' => 'https://schema.org/ReturnByMail',
+        ],
     ],
 ];
+if ($isApparel && $product['fabric'] !== '') {
+    $product_schema['material'] = (string) $product['fabric'];
+}
+if ($categories) {
+    $product_schema['category'] = (string) $categories[0]['name'];
+}
 if ($images) {
     $product_schema['image'] = array_values(array_map(static fn($im): string => image_url($im['image'] ?? ''), $images));
 }
@@ -174,7 +214,7 @@ if ($variants) {
 }
 
 $breadcrumb_schema = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
-    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => abs_url('/index.php')],
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => abs_url('/')],
     ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => abs_url('/shop.php')],
 ]];
 $bp = 3;
@@ -267,7 +307,9 @@ require __DIR__ . '/includes/storefront-header.php';
             </div>
 
             <p class="product-short-description">
-                <?= e($product['short_description'] ?: 'A beautifully crafted contemporary outfit designed with delicate detailing and a comfortable silhouette.') ?>
+                <?= e($product['short_description'] ?: ($isApparel
+                    ? 'A beautifully crafted contemporary outfit designed with delicate detailing and a comfortable silhouette.'
+                    : 'Thoughtfully prepared by ' . setting('store_name') . ' and delivered with care across Pakistan.')) ?>
             </p>
 
             <?php if ($product['sku'] !== ''): ?>
@@ -456,7 +498,7 @@ require __DIR__ . '/includes/storefront-header.php';
     <div class="container">
         <div class="product-tabs">
             <button class="product-tab active" type="button" data-tab="description">Why You'll Love It</button>
-            <button class="product-tab" type="button" data-tab="fabric">Fabric &amp; Care</button>
+            <?php if ($isApparel): ?><button class="product-tab" type="button" data-tab="fabric">Fabric &amp; Care</button><?php endif; ?>
             <button class="product-tab" type="button" data-tab="details">Product Details</button>
             <button class="product-tab" type="button" data-tab="shipping">Delivery &amp; Exchange</button>
             <button class="product-tab" type="button" data-tab="reviews">Reviews (<?= (int) $reviewSummary['count'] ?>)</button>
@@ -465,8 +507,8 @@ require __DIR__ . '/includes/storefront-header.php';
         <div class="product-tab-content active" id="tab-description">
             <h3>Why You'll Love It</h3>
             <ul class="details-list">
-                <?php if ($product['fabric'] !== ''): ?><li>Cut from <strong><?= e($product['fabric']) ?></strong> for all-day comfort</li><?php endif; ?>
-                <?php if ($categories): ?><li><?= e($categories[0]['name']) ?> silhouette from <?= e(setting('brand_name', setting('store_name', 'Fashlab Studio'))) ?></li><?php endif; ?>
+                <?php if ($isApparel && $product['fabric'] !== ''): ?><li>Cut from <strong><?= e($product['fabric']) ?></strong> for all-day comfort</li><?php endif; ?>
+                <?php if ($categories): ?><li><?= e($categories[0]['name']) ?><?= $isApparel ? ' silhouette' : '' ?> from <?= e(setting('brand_name', setting('store_name', 'Fashlab Studio'))) ?></li><?php endif; ?>
                 <?php if ($sizes): ?><li>Available in <?= e(implode(', ', $sizes)) ?></li><?php endif; ?>
                 <?php if ($colors): ?><li>Colour options: <?= e(implode(', ', $colors)) ?></li><?php endif; ?>
                 <li><?= $outOfStock ? 'Currently out of stock' : 'In stock and ready to ship' ?></li>
@@ -475,6 +517,7 @@ require __DIR__ . '/includes/storefront-header.php';
             <p><?= nl2br(e($product['description'] ?: 'No additional description available.')) ?></p>
         </div>
 
+        <?php if ($isApparel): ?>
         <div class="product-tab-content" id="tab-fabric">
             <h3>Fabric &amp; Care</h3>
             <ul class="details-list">
@@ -483,13 +526,14 @@ require __DIR__ . '/includes/storefront-header.php';
                 <li><strong>Care:</strong> Gentle hand wash or dry clean. Do not bleach. Dry in shade and iron on low heat.</li>
             </ul>
         </div>
+        <?php endif; ?>
 
         <div class="product-tab-content" id="tab-details">
             <h3>Product Details</h3>
             <ul class="details-list">
                 <?php if ($product['sku'] !== ''): ?><li><strong>SKU:</strong> <?= e($product['sku']) ?></li><?php endif; ?>
                 <?php if ($product['product_type'] !== ''): ?><li><strong>Type:</strong> <?= e($product['product_type']) ?></li><?php endif; ?>
-                <?php if ($product['fabric'] !== ''): ?><li><strong>Fabric:</strong> <?= e($product['fabric']) ?></li><?php endif; ?>
+                <?php if ($isApparel && $product['fabric'] !== ''): ?><li><strong>Fabric:</strong> <?= e($product['fabric']) ?></li><?php endif; ?>
                 <?php if ($product['color'] !== ''): ?><li><strong>Color:</strong> <?= e($product['color']) ?></li><?php endif; ?>
                 <?php if ($product['size'] !== ''): ?><li><strong>Size:</strong> <?= e($product['size']) ?></li><?php endif; ?>
                 <?php if ($categories): ?><li><strong>Category:</strong> <?= e(implode(', ', array_column($categories, 'name'))) ?></li><?php endif; ?>
@@ -499,7 +543,7 @@ require __DIR__ . '/includes/storefront-header.php';
 
         <div class="product-tab-content" id="tab-shipping">
             <h3>Shipping &amp; Returns</h3>
-            <p>Orders are delivered within 3–5 working days across Pakistan. Delivery is free on orders above <?= money(setting('free_shipping_threshold', '8000')) ?>; otherwise a flat shipping fee of <?= money(setting('shipping_fee', '250')) ?> applies. We offer a 7-day return and exchange policy on unworn items.</p>
+            <p>Orders are delivered within 3–5 working days across Pakistan. Delivery is free on orders above <?= money(setting('free_shipping_threshold', '8000')) ?>; otherwise a flat shipping fee of <?= money(setting('shipping_fee', '250')) ?> applies. <?= $isApparel ? 'We offer a ' . (int) setting('exchange_policy_days', '7') . '-day return and exchange policy on unworn items.' : 'Our ' . (int) setting('exchange_policy_days', '7') . '-day exchange policy applies — contact us with any concern about your order.' ?></p>
         </div>
 
         <div class="product-tab-content" id="tab-reviews">
@@ -572,11 +616,11 @@ require __DIR__ . '/includes/storefront-header.php';
                 </div>
                 <div class="form-group">
                     <label for="review_title">Review title</label>
-                    <input type="text" id="review_title" name="review_title" maxlength="190" placeholder="e.g. Beautiful fabric, true to colour">
+                    <input type="text" id="review_title" name="review_title" maxlength="190" placeholder="<?= $isApparel ? 'e.g. Beautiful fabric, true to colour' : 'e.g. Beautifully packed, arrived on time' ?>">
                 </div>
                 <div class="form-group">
                     <label for="review_body">Your review <span class="required">*</span></label>
-                    <textarea id="review_body" name="review_body" rows="4" minlength="10" maxlength="2000" required placeholder="Tell other shoppers about the fabric, colour, fit and delivery…"></textarea>
+                    <textarea id="review_body" name="review_body" rows="4" minlength="10" maxlength="2000" required placeholder="<?= $isApparel ? 'Tell other shoppers about the fabric, colour, fit and delivery…' : 'Tell other shoppers about the quality, packaging and delivery…' ?>"></textarea>
                 </div>
                 <div class="rv-form-actions">
                     <button type="submit" class="btn btn-primary">Submit Review</button>

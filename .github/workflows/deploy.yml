@@ -53,7 +53,7 @@ jobs:
           rsync -az --delete \
             --exclude '.git/' --exclude '.github/' --exclude '.gitignore' \
             --exclude 'node_modules/' --exclude 'tests/' --exclude 'images/sources/' \
-            --exclude 'README.md' --exclude 'DEPLOY.md' \
+            --exclude 'README.md' --exclude 'DEPLOY.md' --exclude '/*.md' \
             --exclude 'config/config.php' --exclude 'uploads/' --exclude 'db-setup-*.php' --exclude 'admin-password-*.php' \
             -e "ssh -i $HOME/.ssh/hostinger -p ${H_PORT}" \
             ./ "${H_USER}@${H_HOST}:domains/fashlabstudio.com/public_html/"

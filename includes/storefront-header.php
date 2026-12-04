@@ -29,6 +29,8 @@ $fullTitle  = $page_title !== ''
     : $storeName;
 if ($full_title !== '') {
     $fullTitle = $full_title;
+} elseif (mb_strlen($fullTitle) > 65 && $page_title !== '' && mb_strlen($page_title) >= 30) {
+    $fullTitle = $page_title;   // a long, specific title beats a truncated brand suffix
 }
 
 $cartCount = cart_count();
@@ -145,7 +147,7 @@ if ($mainNav === '') {
         'name'     => $storeName,
         'areaServed' => ['@type' => 'Country', 'name' => 'Pakistan'],
         'knowsAbout' => ['Gift boxes', 'Birthday cakes', 'Flower bouquets', 'Surprise decorations', "Women's clothing"],
-        'url'      => abs_url('/index.php'),
+        'url'      => abs_url('/'),
         'logo'     => abs_url('/images/brand/logo-square.png'),
         'description' => $meta_description,
         'contactPoint' => [
@@ -164,7 +166,7 @@ if ($mainNav === '') {
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
         'name' => $storeName,
-        'url'  => abs_url('/index.php'),
+        'url'  => abs_url('/'),
         'potentialAction' => [
             '@type' => 'SearchAction',
             'target' => abs_url('/shop.php?q={search_term_string}'),

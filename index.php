@@ -3,7 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 
 /* Homepage SEO — brand + broad commercial intent (one primary topic, no stuffing). */
-$full_title       = setting('store_name') . " | Gifts, Cakes, Flowers & Women's Fashion Online in Pakistan";
+$full_title       = setting('store_name') . " | Gifts, Cakes, Flowers & Women's Fashion Pakistan";
+$canonical        = abs_url('/');
 $page_title       = setting('store_tagline', 'Where Style Meets Elegance');
 $meta_description = 'Send birthday cakes, fresh flower bouquets, gift baskets and surprise decorations in Islamabad & Rawalpindi, and shop stitched & unstitched women\'s suits across Pakistan with '
     . setting('store_name') . '. Cash on delivery.';
@@ -189,6 +190,9 @@ $shownIds = [];
     </div>
 </section>
 <?php endif; ?>
+
+<?= tc_render_home_about() ?>
+<?= tc_render_faqs(tc_store_faqs('')) ?>
 
 <script src="<?= e(asset_url('assets/js/hero3d.js')) ?>" defer></script>
 <script>

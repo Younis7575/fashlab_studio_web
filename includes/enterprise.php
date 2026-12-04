@@ -191,6 +191,9 @@ function tc_render_footer_columns(): array
         }
         $links = '';
         foreach ($rows as $row) {
+            if (function_exists('tc_nav_link_live') && !tc_nav_link_live((string) ($row['url'] ?? ''))) {
+                continue;   // e.g. a category that was renamed or emptied: no 404 links in the footer
+            }
             $links .= '<a href="' . e(tc_menu_url($row)) . '">' . e($row['label']) . '</a>';
         }
         if ($links !== '') {

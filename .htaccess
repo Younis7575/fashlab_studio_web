@@ -34,6 +34,8 @@ AcceptPathInfo On
 
     # --- Always-fresh sitemap generated from the live catalogue
     RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+    RewriteRule ^merchant-feed\.xml$ /merchant-feed.php [L]
+
 
     # --- Mobile API --------------------------------------------------------
     # PHP-CGI and FastCGI strip the Authorization header before PHP sees it,

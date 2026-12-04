@@ -84,6 +84,7 @@ require_once __DIR__ . '/product-functions.php';
 require_once __DIR__ . '/enterprise.php';
 require_once __DIR__ . '/personalisation.php';
 require_once __DIR__ . '/navigation.php';
+require_once __DIR__ . '/seo-content.php';
 require_once __DIR__ . '/order-service.php';
 require_once __DIR__ . '/manual-payments.php';
 require_once __DIR__ . '/mailer.php';

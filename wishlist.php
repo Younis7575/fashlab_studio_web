@@ -8,6 +8,7 @@ $wished = wishlist_ids();
 $page_title       = 'My Wishlist';
 $meta_description = 'Your saved favourites at ' . setting('store_name') . '.';
 $active_nav       = 'wishlist.php';
+$robots_noindex   = true; // personal page, nothing for search engines
 
 require __DIR__ . '/includes/storefront-header.php';
 ?>

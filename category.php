@@ -138,6 +138,7 @@ $seoMap = [
 ];
 
 $seoCat   = $seoMap[$category['slug']] ?? [];
+$catDept  = tc_category_department($category);
 $introText = $category['meta_description']
     ?: ($seoCat['intro'] ?? $category['description'] ?? '');
 
@@ -156,9 +157,9 @@ $extra_schema = [
     ['@context' => 'https://schema.org', '@type' => 'CollectionPage',
      'name' => $category['name'], 'url' => abs_url('/category.php?slug=' . rawurlencode((string) $category['slug'])),
      'description' => strip_tags((string) $meta_description),
-     'isPartOf' => ['@type' => 'WebSite', 'name' => setting('store_name'), 'url' => abs_url('/index.php')]],
+     'isPartOf' => ['@type' => 'WebSite', 'name' => setting('store_name'), 'url' => abs_url('/')]],
     ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
-        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => abs_url('/index.php')],
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => abs_url('/')],
         ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => abs_url('/shop.php')],
         ['@type' => 'ListItem', 'position' => 3, 'name' => (string) $category['name'], 'item' => abs_url('/category.php?slug=' . rawurlencode((string) $category['slug']))],
     ]],
@@ -240,7 +241,7 @@ require __DIR__ . '/includes/storefront-header.php';
                     <?php endforeach; ?>
                 </div>
 
-                <?php if ($facets['fabrics']): ?>
+                <?php if ($catDept === 'women' && $facets['fabrics']): ?>
                 <div class="filter-group">
                     <h3>Fabric</h3>
                     <?php foreach ($facets['fabrics'] as $f): ?>
@@ -264,7 +265,7 @@ require __DIR__ . '/includes/storefront-header.php';
                 </div>
                 <?php endif; ?>
 
-                <?php if ($facets['sizes']): ?>
+                <?php if ($catDept === 'women' && $facets['sizes']): ?>
                 <div class="filter-group">
                     <h3>Size</h3>
                     <?php foreach ($facets['sizes'] as $s): ?>
@@ -313,12 +314,14 @@ require __DIR__ . '/includes/storefront-header.php';
                 </div>
 
                 <div id="shop-pagination">
-                    <?= pagination_links($result['page'], $result['pages'], $baseQuery) ?>
+                    <?= pagination_links($result['page'], $result['pages'], http_build_query(['slug' => (string) $category['slug']] + $qsParts)) ?>
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<?= tc_render_faqs(tc_store_faqs($catDept), $category['name'] . ' — Questions & Answers') ?>
 
 <script>
     window.TC_SHOP_STATE = {

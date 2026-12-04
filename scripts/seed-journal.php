@@ -53,7 +53,7 @@ $articles = [
 <h2>After you buy: the first wash matters</h2>
 <p>Always wash lawn separately the first time, in cool water and a mild detergent. Don't leave wet fabric in direct sunlight — that is what makes bright summer prints fade early. Dry in shade and the colours will hold far longer.</p>
 
-<p>Ready to browse? Explore the full <a href="category.php?slug=lawn-collection">lawn collection</a> or see what just arrived in <a href="category.php?slug=new-arrivals">new arrivals</a>.</p>
+<p>Ready to browse? Explore the full <a href="category.php?slug=unstitched-3-piece">lawn collection</a> or see what just arrived in <a href="shop.php?sort=newest">new arrivals</a>.</p>
 HTML,
     ],
     [
@@ -90,7 +90,7 @@ HTML,
 <h2>A quick note on measurements</h2>
 <p>If you are ordering stitched online, measure a suit that already fits you — laid flat, not on your body — and compare those numbers with the size chart. A printed size chart in centimetres is worth more than any label. When between two sizes, go up: taking in is easy, letting out is not.</p>
 
-<p>Browse both options: <a href="category.php?slug=stitched">stitched women's clothing</a> and <a href="category.php?slug=unstitched">unstitched suits</a>.</p>
+<p>Browse both options: <a href="category.php?slug=ready-to-wear">stitched women's clothing</a> and <a href="category.php?slug=unstitched-3-piece">unstitched suits</a>.</p>
 HTML,
     ],
     [
@@ -116,12 +116,12 @@ HTML,
 <p>If the dupatta is a heavy formal weave, folding it once across the shoulder is more comfortable than letting it hang full width.</p>
 
 <h2>Swap the trousers to change the silhouette</h2>
-<p>Wide trousers with a short shirt, cigarette pants with a long kameez, a straight shalwar with a classic cut — the same shirt reads differently with each. This is one advantage of buying <a href="category.php?slug=unstitched">unstitched three-piece suits</a>: you control the cut of every piece.</p>
+<p>Wide trousers with a short shirt, cigarette pants with a long kameez, a straight shalwar with a classic cut — the same shirt reads differently with each. This is one advantage of buying <a href="category.php?slug=unstitched-3-piece">unstitched three-piece suits</a>: you control the cut of every piece.</p>
 
 <h2>Finish with intention</h2>
 <p>Match your footwear to the occasion, not automatically to the outfit — khussas dress a printed lawn down to festive, while a slim heel lifts the same suit to formal. Keep jewellery to one focus: jhumkas <em>or</em> a necklace, rarely both at full size.</p>
 
-<p>See the full <a href="category.php?slug=three-piece">three-piece collection</a> for outfits built to be styled this way.</p>
+<p>See the full <a href="category.php?slug=unstitched-3-piece">three-piece collection</a> for outfits built to be styled this way.</p>
 HTML,
     ],
     [
@@ -156,7 +156,7 @@ HTML,
 <h2>One care tip that extends every summer outfit</h2>
 <p>Wash in cool water, dry in shade. Sun-dried dark cotton fades fast, and faded fabric looks tired long before it wears out.</p>
 
-<p>Shop the seasonal fabric edits: <a href="category.php?slug=lawn-collection">lawn</a>, <a href="category.php?slug=cotton-collection">cotton</a> and <a href="category.php?slug=linen-collection">linen</a>.</p>
+<p>Shop the seasonal fabric edits: <a href="category.php?slug=unstitched-3-piece">lawn</a>, <a href="shop.php?dept=women">cotton</a> and <a href="shop.php?dept=women">linen</a>.</p>
 HTML,
     ],
     [
@@ -189,7 +189,7 @@ HTML,
 <h2>Fit is the final layer of formality</h2>
 <p>An ordinary fabric tailored perfectly looks more expensive than a luxurious fabric pulled badly. Check the shoulder seam — it should sit at your shoulder edge, not down your arm. Check sleeve length while raising your arm. If the kameez sits right, everything else forgives.</p>
 
-<p>Browse <a href="category.php?slug=formal-wear">women's formal wear</a> or the richer <a href="category.php?slug=luxury-collection">luxury collection</a>.</p>
+<p>Browse <a href="category.php?slug=ready-to-wear">women's formal wear</a> or the richer <a href="category.php?slug=ready-to-wear">luxury collection</a>.</p>
 HTML,
     ],
     [
@@ -221,7 +221,7 @@ HTML,
 <h2>A note on colour etiquette</h2>
 <p>Avoid pure white and the exact palette the bride has announced, unless the family suggests it. Beyond that, wear what makes you feel good — a guest who is comfortable and confident always looks better dressed than one who followed every rule reluctantly.</p>
 
-<p>Find your function's outfit in <a href="category.php?slug=formal-wear">formal wear</a>, <a href="category.php?slug=festive-collection">festive collection</a> and <a href="category.php?slug=eid-collection">Eid collection</a>.</p>
+<p>Find your function's outfit in <a href="category.php?slug=ready-to-wear">formal wear</a>, <a href="category.php?slug=ready-to-wear">festive collection</a> and <a href="category.php?slug=ready-to-wear">Eid collection</a>.</p>
 HTML,
     ],
     [
@@ -256,7 +256,7 @@ HTML,
 <h2>So which should you buy?</h2>
 <p>If you are building everyday work or college wear, two-piece is the practical base — more outfits per rupee and easier to live in. If you are shopping for functions, family gatherings or anywhere a dupatta completes the look, three-piece is the right call. Many wardrobes end up with both: two-pieces for the week, three-pieces for the calendar's better days.</p>
 
-<p>Browse <a href="category.php?slug=two-piece">two-piece suits</a> and <a href="category.php?slug=three-piece">three-piece suits</a>.</p>
+<p>Browse <a href="category.php?slug=unstitched-2-piece">two-piece suits</a> and <a href="category.php?slug=unstitched-3-piece">three-piece suits</a>.</p>
 HTML,
     ],
 ];

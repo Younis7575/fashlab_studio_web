@@ -17,6 +17,27 @@ $urls = [
 foreach (db()->query("SELECT slug FROM categories WHERE status = 1 ORDER BY id")->fetchAll(PDO::FETCH_COLUMN) as $slug) {
     $urls[] = ['/category.php?slug=' . rawurlencode((string) $slug), 'daily', '0.8', null];
 }
+// Collections with at least one live product
+if (function_exists('tc_collections')) {
+    foreach (tc_collections() as $col) {
+        if ((int) ($col['product_count'] ?? 0) > 0) {
+            $urls[] = ['/collection.php?slug=' . rawurlencode((string) $col['slug']), 'weekly', '0.7', null];
+        }
+    }
+}
+// Published journal articles (and the journal index once it has any)
+if (tc_table_exists('journal_posts')) {
+    $posts = db()->query("SELECT slug, title, updated_at, published_at FROM journal_posts
+                          WHERE status = 'published' AND (published_at IS NULL OR published_at <= NOW())
+                          ORDER BY id DESC")->fetchAll();
+    if ($posts) {
+        $urls[] = ['/journal.php', 'weekly', '0.6', null];
+    }
+    foreach ($posts as $post) {
+        $urls[] = ['/journal-article.php?slug=' . rawurlencode((string) $post['slug']), 'monthly', '0.6',
+                   ['updated_at' => $post['updated_at'] ?: $post['published_at'], 'name' => $post['title']]];
+    }
+}
 $imgStmt = db()->prepare('SELECT image FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, sort_order ASC LIMIT 3');
 foreach (db()->query("SELECT id, slug, name, updated_at FROM products WHERE status = 1 ORDER BY id DESC")->fetchAll() as $p) {
     $imgStmt->execute([(int) $p['id']]);

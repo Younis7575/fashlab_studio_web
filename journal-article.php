@@ -46,7 +46,10 @@ if (!$post) {
 /* --------------------------------------------------------------------- SEO */
 $readMin  = (int) max(1, ceil(str_word_count(strip_tags((string) $post['content'])) / 200));
 $excerpt  = (string) ($post['excerpt'] ?: mb_substr(strip_tags((string) $post['content']), 0, 155) . '…');
-$full_title = ($post['meta_title'] ?: $post['title']) . ' | ' . $store . ' Style Journal';
+$full_title = $post['meta_title'] ?: $post['title'];
+if (!str_contains($full_title, (string) $store)) {
+    $full_title .= ' | ' . $store;
+}
 $meta_description = $post['meta_description'] ?: $excerpt;
 $canonical = abs_url('/journal-article.php?slug=' . rawurlencode($post['slug']));
 $og_image = !empty($post['image']) ? abs_url(image_url($post['image'])) : '';
@@ -61,7 +64,7 @@ $extra_schema = [
         'datePublished' => !empty($post['published_at']) ? date('c', strtotime($post['published_at'])) : date('c', strtotime($post['created_at'])),
         'dateModified' => date('c', strtotime($post['updated_at'])),
         'author' => ['@type' => 'Organization', 'name' => $store],
-        'publisher' => ['@type' => 'Organization', 'name' => $store, 'url' => abs_url('/index.php')],
+        'publisher' => ['@type' => 'Organization', 'name' => $store, 'url' => abs_url('/')],
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $articleUrl],
         'url' => $articleUrl,
     ],
@@ -69,7 +72,7 @@ $extra_schema = [
         '@context' => 'https://schema.org',
         '@type' => 'BreadcrumbList',
         'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => abs_url('/index.php')],
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => abs_url('/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Style Journal', 'item' => abs_url('/journal.php')],
             ['@type' => 'ListItem', 'position' => 3, 'name' => $post['title'], 'item' => $articleUrl],
         ],
@@ -139,7 +142,7 @@ require __DIR__ . '/includes/storefront-header.php';
             </div>
             <div class="lx-article-cta-btns">
                 <a href="<?= e(url('/shop.php')) ?>" class="lx-btn lx-btn-primary">SHOP ALL</a>
-                <a href="<?= e(category_url('new-arrivals')) ?>" class="lx-btn lx-btn-ghost">NEW ARRIVALS</a>
+                <a href="<?= e(url('/shop.php?sort=newest')) ?>" class="lx-btn lx-btn-ghost">NEW ARRIVALS</a>
             </div>
         </aside>
 

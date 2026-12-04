@@ -187,9 +187,13 @@ if ($variants) {
                 : (str_contains($lower, 'color') || str_contains($lower, 'colour') ? 'https://schema.org/Color' : 'https://schema.org/PropertyValue');
         }
         $vLabel = trim($vName . ' ' . (string) $v['variant_value']);
-        $hasVariants[] = [
+        $vLowerName = strtolower($vName);
+        $vValue = trim((string) $v['variant_value']);
+        $variantNode = [
             '@type'     => 'Product',
             'name'      => (string) $product['name'] . ($vLabel !== '' ? ' — ' . $vLabel : ''),
+            'description' => $product_schema['description'],
+            'brand'     => $product_schema['brand'],
             'sku'       => (string) $v['sku'] !== '' ? (string) $v['sku'] : ((string) $product['sku'] . '-' . (int) $v['id']),
             'image'     => $primaryImage,
             'offers'    => [
@@ -198,8 +202,21 @@ if ($variants) {
                 'priceCurrency' => 'PKR',
                 'availability'  => (int) $v['stock_quantity'] < 1 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
                 'url'           => abs_url('/product.php?slug=' . rawurlencode((string) $product['slug'])),
+                'itemCondition' => 'https://schema.org/NewCondition',
+                'shippingDetails' => $product_schema['offers']['shippingDetails'],
+                'hasMerchantReturnPolicy' => $product_schema['offers']['hasMerchantReturnPolicy'],
             ],
         ];
+        if ($vValue !== '') {
+            if (str_contains($vLowerName, 'size')) {
+                $variantNode['size'] = $vValue;
+            } elseif (str_contains($vLowerName, 'color') || str_contains($vLowerName, 'colour')) {
+                $variantNode['color'] = $vValue;
+            } else {
+                $variantNode['additionalProperty'] = ['@type' => 'PropertyValue', 'name' => $vName, 'value' => $vValue];
+            }
+        }
+        $hasVariants[] = $variantNode;
     }
     $group_schema = [
         '@context'      => 'https://schema.org',
@@ -208,6 +225,7 @@ if ($variants) {
         'productGroupID' => (string) ($product['sku'] !== '' ? $product['sku'] : 'product-' . (int) $product['id']),
         'url'           => abs_url('/product.php?slug=' . rawurlencode((string) $product['slug'])),
         'description'   => $meta_description,
+        'brand'         => $product_schema['brand'],
         'variesBy'      => array_values(array_unique($variesBy ?: ['https://schema.org/PropertyValue'])),
         'hasVariant'    => $hasVariants,
     ];

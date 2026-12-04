@@ -91,6 +91,9 @@ if ($mainNav === '') {
 
     <!-- Favicons -->
     <link rel="icon" href="<?= e(asset_url('images/brand/favicon.ico')) ?>" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="<?= e(asset_url('images/brand/favicon-192.png')) ?>">
+    <link rel="icon" type="image/png" sizes="96x96" href="<?= e(asset_url('images/brand/favicon-96.png')) ?>">
+    <link rel="icon" type="image/png" sizes="48x48" href="<?= e(asset_url('images/brand/favicon-48.png')) ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= e(asset_url('images/brand/favicon-32.png')) ?>">
     <link rel="icon" type="image/png" sizes="16x16" href="<?= e(asset_url('images/brand/favicon-16.png')) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(asset_url('images/brand/favicon-180.png')) ?>">
